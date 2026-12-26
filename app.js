@@ -89,6 +89,7 @@ function cizHava(bekle, hata) {
     <div class="suKutu"><b>${sayi(s.su, 1)}<i>°C</i></b><small>su</small></div></div>
     ${egri(l48)}<div class="eksen"><span>Şimdi</span><span>Dalga, 48 saat</span><span>${saatYaz(l48[l48.length - 1].t)}</span></div>
     <p class="iyiSaat">${iyi ? "Bugün en iyi saatler: <b>" + saatYaz(iyi[0]) + "–" + saatYaz(iyi[1]) + "</b>" : "Bugün gündüz uygun saat görünmüyor" + (gunler.find(g => g.t > ny && g.iyi) ? ". En yakın uygun gün: <b>" + gunYaz(gunler.find(g => g.t > ny && g.iyi).t) + "</b>" : "")}</p></div>
+  ${(() => { const h = hatirlatma(); return h ? `<button class="hatir${h.uyari ? " uyar" : ""}" data-s="${h.git}"${h.beceri ? ` data-acbec="${h.beceri}"` : ""}>${esc(h.m)}</button>` : ""; })()}
   <div class="degerler" id="degerler">
     <div><span>Su sıcaklığı</span><b>${sayi(s.su, 1)} °C</b></div><div><span>Giysi</span><b>${giysi(s.su)}</b></div>
     <div><span>Dalga</span><b>${sayi(s.dalga, 1)} m${s.periyot ? ", " + sayi(s.periyot) + " sn" : ""}</b></div><div><span>Dalga yönü</span><b>${ruzgarAd(s.dyon)}</b></div>
@@ -182,15 +183,15 @@ function cizHaritaAlt() {
 }
 
 // ---- noktalar listesi
-let nSuz = "hepsi", nMerkez = null;
-const SUZ = [["hepsi", "Hepsi"], ["bas", "Başlangıç"], ["batık", "Batık"], ["mağara", "Mağara, kanyon"], ["k", "Kıyıdan"], ["uygun", "Şu an uygun"]];
+let nSuz = "hepsi", nMerkez = null, nTur = "";
+const SUZ = [["hepsi", "Hepsi"], ["bas", "Başlangıç"], ["batık", "Batık"], ["mağara", "Mağara, kanyon"], ["k", "Kıyıdan"], ["uygun", "Şu an uygun"], ["seviye", "Seviyeme uygun"]];
 function cizNoktalar() {
   const m0 = nMerkez || yer, l = NOKTALAR.map((m, i) => ({ ...m, i, km: km(m0, m), r: renkler && renkler.p ? renkler.p[i] : null }))
-    .filter(m => nSuz === "hepsi" || (nSuz === "bas" && m.s === 1) || (nSuz === "batık" && m.t === "batık") || (nSuz === "mağara" && (m.t === "mağara" || m.t === "kanyon")) || (nSuz === "k" && m.g === "k") || (nSuz === "uygun" && m.r === 0)).sort((a, b) => a.km - b.km);
-  $("#s-noktalar").innerHTML = `<h2>${NOKTALAR.length} dalış noktası</h2><p class="soluk">${nMerkez ? "Sana en yakından uzağa." : "Seçtiğin noktaya en yakından uzağa."} Birine dokun, havasını göster.</p>
+    .filter(m => nSuz === "hepsi" || (nSuz === "bas" && m.s === 1) || (nSuz === "batık" && m.t === "batık") || (nSuz === "mağara" && (m.t === "mağara" || m.t === "kanyon")) || (nSuz === "k" && m.g === "k") || (nSuz === "uygun" && m.r === 0) || (nSuz === "seviye" && belge() != null && belge().s > 0 && m.s <= belge().s) || (nSuz === "tur" && m.t === nTur)).sort((a, b) => a.km - b.km);
+  $("#s-noktalar").innerHTML = `<h2>${NOKTALAR.length} dalış noktası</h2><p class="soluk">${nSuz === "seviye" && sinirim() == null ? "Önce Eğitim sekmesinde belgeni ekle. " : ""}${nMerkez ? "Sana en yakından uzağa." : "Seçtiğin noktaya en yakından uzağa."} Birine dokun, havasını göster.</p>
     <button class="dugme genis" data-is="yakinim">${nMerkez ? "Konumum yenilensin" : "Bana en yakınları göster"}</button>
     <div class="cipler">${SUZ.map(([k, a]) => `<button class="cip${nSuz === k ? " acik" : ""}" data-suz="${k}">${a}</button>`).join("")}</div>
-    ${l.length ? l.map(m => `<button class="oneriSatir" data-nokta="${m.i}"><span>${sayi(m.km, m.km < 10 ? 1 : 0)} km</span><div><b>${m.r != null ? `<i class="nokta" style="background:${RENK[m.r]}"></i> ` : ""}${esc(m.ad)}</b><small>${esc(m.yer)} · ${m.d} m · ${SEVIYE[m.s].split(" (")[0]} · ${TUR_AD[m.t]}${m.g === "k" ? " · kıyıdan" : ""}</small></div></button>`).join("") : '<p class="soluk" style="margin-top:12px">Bu süzgece uyan nokta yok.</p>'}
+    ${l.length ? l.map(m => `<button class="oneriSatir" data-nokta="${m.i}"><span>${sayi(m.km, m.km < 10 ? 1 : 0)} km</span><div><b>${m.r != null ? `<i class="nokta" style="background:${RENK[m.r]}"></i> ` : ""}${esc(m.ad)}</b><small>${esc(m.yer)} · ${m.d} m · ${SEVIYE[m.s].split(" (")[0]} · ${TUR_AD[m.t]}${m.g === "k" ? " · kıyıdan" : ""}${belge() && m.s > belge().s ? ` · <b class="kotu" style="display:inline;font-size:14px">seviyeni aşar</b>` : ""}</small></div></button>`).join("") : '<p class="soluk" style="margin-top:12px">Bu süzgece uyan nokta yok.</p>'}
     <p class="soluk" style="margin-top:14px">Konumlar yaklaşıktır, birkaç yüz metre şaşabilir. Tam iniş noktasını dalış merkezi verir. Eksik nokta varsa haritada denize dokunup kendin seçebilirsin.</p>`;
 }
 function konumAl(f) {
@@ -207,7 +208,7 @@ Konum: ${yer.lat.toFixed(4)}, ${yer.lon.toFixed(4)} (yaklaşık)
 Durum: ${DURUM[p.p]}${p.n.length ? " (" + p.n.join(", ") + ")" : ""}
 Su: ${sayi(s.su, 1)} °C · Giysi: ${giysi(s.su)}
 Dalga: ${sayi(s.dalga, 1)} m · Rüzgâr: ${sayi(s.ruzgar)} km/sa ${ruzgarAd(s.yon)} · Akıntı: ${sayi(s.akinti, 1)} km/sa
-${iyi ? "En iyi saatler: " + saatYaz(iyi[0]) + "–" + saatYaz(iyi[1]) + "\n" : ""}Bilgisayar: ${suTipi(d)}, rakım deniz seviyesi${n ? ", derinlik alarmı " + Math.min(n.d, n.s === 1 ? 18 : 30) + " m" : ""}
+${iyi ? "En iyi saatler: " + saatYaz(iyi[0]) + "–" + saatYaz(iyi[1]) + "\n" : ""}Bilgisayar: ${suTipi(d)}, rakım deniz seviyesi${n ? ", derinlik alarmı " + Math.min(n.d, sinirim() || (n.s === 1 ? 18 : 30)) + " m" : ""}
 Harita: https://www.openstreetmap.org/?mlat=${yer.lat.toFixed(5)}&mlon=${yer.lon.toFixed(5)}#map=15/${yer.lat.toFixed(5)}/${yer.lon.toFixed(5)}`;
 }
 const xml = s => String(s).replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c]);
@@ -229,7 +230,7 @@ function dosyaVer(ad, tur, icerik) {
   const u = URL.createObjectURL(new Blob([icerik], { type: tur })), a = document.createElement("a"); a.href = u; a.download = ad; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); bildir(ad + " indirildi");
 }
 function cizAktar() {
-  const n = nokta(), s = simdiki(), d = denizi(yer.lat, yer.lon), sinir = n ? Math.min(n.d, n.s === 1 ? 18 : 30) : 18;
+  const n = nokta(), s = simdiki(), d = denizi(yer.lat, yer.lon), sm = sinirim(), sinir = n ? Math.min(n.d, sm || (n.s === 1 ? 18 : 30)) : (sm || 18);
   $("#s-aktar").innerHTML = `<h2>Dalış bilgisayarına aktar</h2>
   <p>Dalış bilgisayarları hava ve dalga bilgisini kendileri almaz. Bu yüzden ${esc(yer.ad)} için üç şey hazırladım: bilgisayarına girmen gereken ayarlar, saatine gönderebileceğin nokta dosyası (GPX) ve paylaşılabilir dalış kartı.</p>
   <h2>1. Bilgisayar ayarları</h2>
@@ -241,7 +242,7 @@ function cizAktar() {
     <div><span>Güvenlik durağı</span><b>5 m, 3 dk</b></div>
     <div><span>Giysi</span><b>${giysi(s ? s.su : null)}</b></div>
   </div>
-  <p class="soluk" style="margin-top:8px">Derinlik alarmı noktanın derinliğine ve ${n && n.s > 1 ? "Advanced" : "Open Water"} sınırına göre önerildi; kendi brövene göre değiştir.</p>
+  <p class="soluk" style="margin-top:8px">Derinlik alarmı noktanın derinliğine ve ${sm ? "belgendeki " + sm + " m sınırına" : (n && n.s > 1 ? "Advanced" : "Open Water") + " sınırına (Eğitim sekmesinde belgeni girersen sana göre ayarlanır)"} göre önerildi.</p>
   <h2>2. Noktayı saatine gönder (GPX)</h2>
   <button class="dugme genis" data-is="gpxVer">GPX dosyasını al</button>
   <div class="madde"><b>Garmin Descent, Fenix, Forerunner</b>Bilgisayarda connect.garmin.com'a gir: Antrenman ve Planlama, Parkurlar, İçe Aktar. Dosyayı seç, kaydet, "Cihaza Gönder" de. Saatte Navigasyon, Parkurlar menüsünde çıkar.</div>
@@ -273,11 +274,65 @@ function cizDefter() {
   <div class="ikili"><button class="dugme ikinci" data-is="yedekVer">Yedeği paylaş</button><button class="dugme ikinci" data-is="yedekAc">Yedeği yükle</button></div><div id="yedekAl"></div>`;
 }
 
+// ---- belge (sertifika) ve eğitim
+const belge = () => oku("belge", null), sinirim = () => { const b = belge(); return b ? SEVIYELER[b.s].d : null; };
+const BUGUN = () => new Date().toISOString().slice(0, 10), AY = 30 * 864e5;
+const beceriTarih = () => oku("beceri", {}), dersBitti = () => oku("ders", {});
+const tazelenecek = () => { const t = beceriTarih(), b = belge(); if (!b || b.s === 0) return []; return BECERI.filter(x => !t[x.id] || Date.now() - t[x.id] > x.ay * AY); };
+const onerilen = () => { const b = belge(); if (!b) return []; const v = new Set(b.uzm || []); return UZMANLIK.filter(u => u.o <= b.s && !v.has(u.id)); };
+function hatirlatma() {   // Dalış ekranındaki ve günün ilk açılışındaki kısa öneri
+  const b = belge(), n = nokta(), l = defter(), son = l.length ? l[0].at : null, sin = sinirim();
+  if (!b) return { m: "Eğitim sekmesinde belgeni ekle; derinlik sınırını, uygun noktaları ve çalışman gereken becerileri sana göre ayarlayayım.", git: "egitim" };
+  if (b.s === 0) return { m: "Belgen yok: tüplü dalışı yalnızca eğitmenle, deneme dalışı olarak yap. Eğitim sekmesindeki derslerle başlayabilirsin.", git: "egitim" };
+  if (n && n.s === 3 && b.s < 3) return { m: "Bu nokta yalnızca izinli merkezle ve deneyimli dalıcılarla gezilir. Dalış merkezine sor.", git: "egitim", uyari: 1 };
+  if (n && n.s > b.s) return { m: `Bu nokta ${SEVIYE[n.s].split(" (")[0].toLocaleLowerCase("tr")} seviye için. Senin belgenle eğitmen ya da daha deneyimli bir dalıcıyla dal.`, git: "egitim", uyari: 1 };
+  if (n && sin != null && n.d > sin) return { m: `Bu nokta ${n.d} m'ye iniyor. Sen ${sin} metrede kal; bilgisayarının derinlik alarmını ${sin} m'ye kur.`, git: "aktar" };
+  if (son && Date.now() - son > 6 * AY) return { m: "Son kayıtlı dalışının üzerinden 6 aydan fazla geçmiş. Önce bir tazeleme dalışı (eğitmenle, sığ suda) öneririm.", git: "egitim" };
+  const z = tazelenecek(); if (z.length) return { m: `Tazeleme zamanı: ${z[0].ad}. Adımları görmek için dokun.`, git: "egitim", beceri: z[0].id };
+  const u = onerilen()[0]; if (u) return { m: `Deneyebileceğin yeni beceri: ${u.ad}. ${u.n}`, git: "egitim" };
+  return null;
+}
+function fotoKucult(dosya, f) {   // belge fotoğrafını 900 px'e küçültüp yalnızca bu cihazda saklar
+  const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { const o = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * o); c.height = Math.round(i.height * o); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); f(c.toDataURL("image/jpeg", .8)); }; i.onerror = () => bildir("Fotoğraf açılamadı"); i.src = r.result; }; r.readAsDataURL(dosya);
+}
+let belgeDuzen = false;
+function cizEgitim() {
+  const b = belge(), l = defter(), bt = beceriTarih(), db = dersBitti(), E = $("#s-egitim");
+  const belgeForm = () => `<h2>Belgem</h2><p class="soluk">Seviyeni seç. Uygulama derinlik sınırını, uygun noktaları ve önerileri buna göre ayarlar.</p>
+    <label>Seviyem<select id="bSeviye">${SEVIYELER.map(v => `<option value="${v.s}" ${b && b.s === v.s ? "selected" : ""}>${esc(v.ad)}${v.es ? " · " + esc(v.es) : ""}</option>`).join("")}</select></label>
+    <label>Belgeyi veren kurum<input id="bKurum" placeholder="TSSF, CMAS, PADI, SSI…" value="${esc(b && b.kurum || "")}"></label>
+    <p class="soluk" style="margin:14px 0 4px">Aldığın uzmanlıklar</p>${UZMANLIK.map(u => `<label class="isaret"><input type="checkbox" data-uzm="${u.id}" ${b && (b.uzm || []).includes(u.id) ? "checked" : ""}>${esc(u.ad)}</label>`).join("")}
+    <label>Belge fotoğrafı (isteğe bağlı)<input id="bFoto" type="file" accept="image/*"></label>
+    <button class="dugme genis" style="margin-top:14px" data-is="belgeKaydet">Kaydet</button>
+    <p class="soluk" style="margin-top:10px">Uygulama belgeni kurumla doğrulayamaz; bu senin beyanındır ve yalnızca bu cihazda durur. TSSF belgeni <a href="https://www.turkiye.gov.tr/turkiye-sualti-sporlari-federasyonu">e-Devlet'te</a> (Sertifika Sorgulama) görebilirsin. Dalış merkezi her zaman belgenin aslını ister.</p>`;
+  let ust;
+  if (!b || belgeDuzen) ust = belgeForm();
+  else {
+    const v = SEVIYELER[b.s], sonraki = SEVIYELER[b.s + 1], gerek = b.s === 1 ? 20 : b.s === 2 ? 50 : null, say = l.filter(r => !b.tarih || r.at >= Date.parse(b.tarih)).length;
+    const z = tazelenecek(), o = onerilen();
+    ust = `<h2>Belgem</h2><div class="belgeKart">${b.foto ? `<img src="${b.foto}" alt="Belge fotoğrafı">` : ""}<div><b>${esc(v.ad)}</b><small>${esc(b.kurum || v.es || "")}</small><small>${v.d ? "Derinlik sınırın: " + v.d + " m" : "Tüplü dalış yalnızca eğitmenle"} · kendi beyanın</small></div></div>
+      <p class="soluk">${esc(v.not)}</p><button class="dugme ikinci" data-is="belgeDegis">Belgemi değiştir</button>
+      <h2>Bu seviyede yapabileceklerin</h2>${v.yapar.map(y => `<div class="madde">${esc(y)}</div>`).join("")}
+      ${sonraki && gerek ? `<h2>Sonraki seviye: ${esc(sonraki.ad.split(" (")[0])}</h2><p>TSSF'ye göre bu belgeyi aldıktan sonra en az <b>${gerek}</b> onaylı dalış gerekir${b.s === 2 ? "; ayrıca 18 yaş, ilkyardım, yön bulma ve derin dalış uzmanlıkları" : "; ayrıca 15 yaş"}. Defterinde bu belgeden sonra ${say} dalış var.</p><div class="ilerleme"><i style="width:${Math.min(100, say / gerek * 100)}%"></i></div>` : ""}
+      ${z.length ? `<h2>Tazeleme zamanı gelen beceriler</h2>${z.map(x => `<button class="oneriSatir" data-beceri="${x.id}"><span>${bt[x.id] ? Math.floor((Date.now() - bt[x.id]) / AY) + " ay" : "hiç"}</span><div><b>${esc(x.ad)}</b><small>${x.ay} ayda bir çalışılmalı</small></div></button>`).join("")}` : ""}
+      ${o.length ? `<h2>Deneyebileceğin yeni beceriler</h2>${o.slice(0, 5).map(u => `<div class="madde"><b>${esc(u.ad)}</b>${esc(u.n)}${u.t ? ` <button class="baglanti" data-suzt="${u.t[0]}">İlgili noktalar</button>` : ""}</div>`).join("")}<p class="soluk">Uzmanlıklar dalış merkezlerinde birkaç günlük kurslarla alınır.</p>` : ""}`;
+  }
+  const dersSay = DERSLER.filter(d => db[d.id]).length;
+  E.innerHTML = `<p class="tehlike" style="font-weight:500;margin-top:14px">Bu bölüm bilgi içindir, eğitmenin yerini tutmaz. Becerileri önce havuzda, eğitmen gözetiminde çalış.</p>${ust}
+    <h2 id="dersler">A'dan Z'ye dalış eğitimi</h2><p class="soluk">${dersSay} / ${DERSLER.length} ders tamamlandı. Her dersin sonundaki soruları doğru yanıtlayınca ders tamamlanır.</p>
+    ${DERSLER.map(d => `<details data-ders="${d.id}"><summary>${db[d.id] ? "✓ " : ""}${esc(d.ad)}</summary><div>${d.k.map(([b1, m]) => `<div class="madde"><b>${esc(b1)}</b>${esc(m)}</div>`).join("")}
+      <div class="sinav">${d.q.map((q, i) => `<fieldset><legend>${esc(q[0])}</legend>${q[1].map((c, j) => `<label class="isaret"><input type="radio" name="${d.id}-${i}" value="${j}">${esc(c)}</label>`).join("")}</fieldset>`).join("")}
+      <button class="dugme" data-sinav="${d.id}">Yanıtlarımı kontrol et</button><p class="soluk" id="sonuc-${d.id}"></p></div></div></details>`).join("")}
+    <h2 id="beceriler">Beceriler</h2><p class="soluk">Adımlar hatırlatma içindir. Çalıştığında işaretle; zamanı gelince sana hatırlatırım.</p>
+    ${BECERI.map(x => `<details data-bec="${x.id}"><summary>${esc(x.ad)}</summary><div><ol class="adimlar">${x.a.map(a => `<li>${esc(a)}</li>`).join("")}</ol><p class="soluk">${esc(x.ip)}</p><p class="soluk">${bt[x.id] ? "Son çalışma: " + new Date(bt[x.id]).toLocaleDateString("tr-TR") : "Henüz işaretlemedin"} · ${x.ay} ayda bir</p><button class="dugme ikinci" data-calistim="${x.id}">Bugün çalıştım</button></div></details>`).join("")}
+    <p class="soluk" style="margin-top:14px">Seviye sınırları TSSF Donanımlı Dalış Talimatı'na ve PADI/SSI eşdeğerlerine göredir; güncel kurallar için federasyona ve dalış merkezine danış.</p>`;
+}
+
 // ---- ilk açılış: nokta seçimi
 let basNokta = [];
 function basAc() {
   $("#basla").hidden = false; $("#basKapat").hidden = !secili;
-  $("#basIc").innerHTML = `<h1>Nerede dalacaksın?</h1><p>Sana en yakın dalış noktalarını bulayım ya da bir bölge seç.</p><button class="dugme genis" data-is="basKonum">Konumumu kullan</button><h2>Bölgeler</h2><div class="cipler" style="flex-wrap:wrap">${BOLGE.map((b, i) => `<button class="cip" data-bolge="${i}">${b[0]}</button>`).join("")}</div><p class="soluk" style="margin-top:16px">Konumun yalnızca en yakın noktaları bulmak için kullanılır, bir yere gönderilmez.</p>`;
+  $("#basIc").innerHTML = `<h1>Nerede dalacaksın?</h1><p>${AD} dalış noktalarının dalgasını, su sıcaklığını ve akıntısını gösterir, A'dan Z'ye dalış eğitimi verir ve belgene göre öneri yapar. Önce sana en yakın noktaları bulayım ya da bir bölge seç.</p><button class="dugme genis" data-is="basKonum">Konumumu kullan</button><h2>Bölgeler</h2><div class="cipler" style="flex-wrap:wrap">${BOLGE.map((b, i) => `<button class="cip" data-bolge="${i}">${b[0]}</button>`).join("")}</div><p class="soluk" style="margin-top:16px">Konumun yalnızca en yakın noktaları bulmak için kullanılır, bir yere gönderilmez.</p>`;
 }
 function basListe(k, baslik) {
   basNokta = yakinlar(k, 8);
@@ -291,6 +346,7 @@ const TUR = [
   ["hava", "#yer", "Nokta değiştir", "Buraya dokununca haritaya gidersin. Türkiye'nin dört denizindeki noktalar orada."],
   ["harita", "#harita", "Harita", "Daireler dalış noktaları, rengi şu anki durumdur. Birine dokun, Bu noktayı seç de. Denizde boş bir yere dokunursan orası da seçilir."],
   ["noktalar", "#s-noktalar .dugme", "Yakınındakiler", "Konumuna en yakın noktaları sırayla görürsün. Başlangıç, batık ya da şu an uygun olanlara göre süzebilirsin."],
+  ["egitim", "#s-egitim h2", "Eğitim ve belgen", "A'dan Z'ye dalış dersleri, beceriler ve kısa sınavlar burada. Belgeni (kaç yıldız olduğunu) girersen derinlik sınırını, uygun noktaları ve deneyebileceğin yeni becerileri sana göre gösteririm."],
   ["aktar", "#s-aktar h2", "Dalış bilgisayarı", "Bilgisayarına girilecek ayarlar, saatine gönderilecek GPX dosyası ve paylaşılacak dalış kartı burada."],
   ["defter", "#s-defter h2", "Defter", "Dalışlarını kaydet. Su sıcaklığı ve dalga kendiliğinden yazılır. Yedeğini almayı unutma."]
 ];
@@ -308,8 +364,8 @@ function turGoster(n) {
 // ---- gezinme ve olaylar
 function ac(s) {
   sekme = s; document.querySelectorAll("nav button").forEach(b => { const bu = b.dataset.s === s; b.classList.toggle("acik", bu); b.setAttribute("aria-current", bu ? "page" : "false"); });
-  ["hava", "harita", "noktalar", "aktar", "defter"].forEach(k => { $("#s-" + k).hidden = k !== s; }); $("main").scrollTop = 0;
-  if (s === "harita") { haritaKur(); cizHaritaAlt(); } if (s === "noktalar") { cizNoktalar(); renkGetir(); } if (s === "aktar") cizAktar(); if (s === "defter") cizDefter(); if (s === "hava") yukle(false);
+  ["hava", "harita", "noktalar", "egitim", "aktar", "defter"].forEach(k => { $("#s-" + k).hidden = k !== s; }); $("main").scrollTop = 0;
+  if (s === "harita") { haritaKur(); cizHaritaAlt(); } if (s === "noktalar") { cizNoktalar(); renkGetir(); } if (s === "aktar") cizAktar(); if (s === "egitim") { belgeDuzen = false; cizEgitim(); } if (s === "defter") cizDefter(); if (s === "hava") yukle(false);
 }
 window.guncelVar = (ad, not) => { $("#guncelYazi").textContent = "Yeni sürüm " + ad + " hazır." + (not ? " " + not : ""); $("#guncel").hidden = false; };
 window.bildir = bildir;
@@ -328,9 +384,15 @@ const ISLER = {
     const l = defter(); l.unshift({ at: z, yer: v("#dYer"), lat: yer.lat, lon: yer.lon, derin: sayiAl("#dDerin"), sure: Math.round(sayiAl("#dSure") || 0) || null, gorus: Math.round(sayiAl("#dGorus") || 0) || null, es: v("#dEs"), not: v("#dNot"), su: yakin ? h.su : null, dalga: yakin ? h.dalga : null });
     l.sort((a, b) => b.at - a.at); if (!yaz("defter", l)) return bildir("Kaydedilemedi"); cizDefter(); bildir("Dalış kaydedildi");
   },
-  yedekVer: () => paylas(JSON.stringify({ uygulama: "dalis", defter: defter() })),
+  yedekVer: () => paylas(JSON.stringify({ uygulama: "dalis", defter: defter(), belge: belge() ? { ...belge(), foto: undefined } : null, beceri: beceriTarih(), ders: dersBitti() })),
+  belgeDegis: () => { belgeDuzen = true; cizEgitim(); },
+  belgeKaydet: () => {
+    const eski = belge() || {}, s = +$("#bSeviye").value, uzm = [...document.querySelectorAll("[data-uzm]:checked")].map(x => x.dataset.uzm), f = $("#bFoto").files[0];
+    const bitir = foto => { const b = { s, kurum: $("#bKurum").value.trim(), uzm, foto: foto || eski.foto || null, tarih: eski.s === s && eski.tarih ? eski.tarih : BUGUN() }; if (!yaz("belge", b)) { b.foto = null; yaz("belge", b); bildir("Fotoğraf çok büyük, belge fotoğrafsız kaydedildi"); } else bildir("Belgen kaydedildi"); belgeDuzen = false; cizEgitim(); $("main").scrollTop = 0; };
+    f ? fotoKucult(f, bitir) : bitir(null);
+  },
   yedekAc: () => { $("#yedekAl").innerHTML = '<label>Yedek metnini yapıştır<textarea id="yedekMetin"></textarea></label><button class="dugme" style="margin-top:12px" data-is="yedekYukle">Yükle</button>'; },
-  yedekYukle: () => { try { const v = JSON.parse($("#yedekMetin").value.trim()); if (v.uygulama !== "dalis" || !Array.isArray(v.defter)) throw 0; const l = defter(), var_ = new Set(l.map(r => r.at)); v.defter.forEach(r => { if (r && r.at && !var_.has(r.at)) l.push(r); }); l.sort((a, b) => b.at - a.at); yaz("defter", l); cizDefter(); bildir("Yedek yüklendi"); } catch (e) { bildir("Bu metin bir yedek değil"); } }
+  yedekYukle: () => { try { const v = JSON.parse($("#yedekMetin").value.trim()); if (v.uygulama !== "dalis" || !Array.isArray(v.defter)) throw 0; const l = defter(), var_ = new Set(l.map(r => r.at)); v.defter.forEach(r => { if (r && r.at && !var_.has(r.at)) l.push(r); }); l.sort((a, b) => b.at - a.at); yaz("defter", l); if (v.belge && !belge()) yaz("belge", v.belge); if (v.beceri) yaz("beceri", { ...v.beceri, ...beceriTarih() }); if (v.ders) yaz("ders", { ...v.ders, ...dersBitti() }); cizDefter(); bildir("Yedek yüklendi"); } catch (e) { bildir("Bu metin bir yedek değil"); } }
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button,a"); if (!b) return; const d = b.dataset;
@@ -341,6 +403,10 @@ document.addEventListener("click", e => {
   else if (d.suz) { nSuz = d.suz; cizNoktalar(); if (nSuz === "uygun") renkGetir(); }
   else if (d.bolge) { const [ad, lat, lon] = BOLGE[+d.bolge]; basListe({ lat, lon }, ad + " çevresi"); }
   else if (d.basla) { const m = basNokta[+d.basla]; $("#basla").hidden = true; secNokta(m.i); if (harita) harita.setView([m.lat, m.lon], 12); ac("hava"); }
+  else if (d.sinav) { const D = DERSLER.find(x => x.id === d.sinav); let dogru = 0; D.q.forEach((q, i) => { const s = document.querySelector(`input[name="${D.id}-${i}"]:checked`); if (s && +s.value === q[2]) dogru++; }); const tamam = dogru === D.q.length; if (tamam) { const o = dersBitti(); o[D.id] = Date.now(); yaz("ders", o); } const y = $("main").scrollTop; if (tamam) { cizEgitim(); const k = document.querySelector(`details[data-ders="${D.id}"]`); if (k) k.open = true; $("main").scrollTop = y; } $("#sonuc-" + D.id).textContent = tamam ? "Hepsi doğru, ders tamamlandı." : `${D.q.length} sorudan ${dogru} doğru. Konuları bir daha okuyup dene.`; }
+  else if (d.calistim) { const o = beceriTarih(); o[d.calistim] = Date.now(); yaz("beceri", o); bildir("İşaretlendi"); const y = $("main").scrollTop; cizEgitim(); $("main").scrollTop = y; }
+  else if (d.beceri || d.acbec) { if (sekme !== "egitim") ac("egitim"); const k = document.querySelector(`details[data-bec="${d.beceri || d.acbec}"]`); if (k) { k.open = true; k.scrollIntoView({ block: "start" }); } }
+  else if (d.suzt) { nSuz = "tur"; nTur = d.suzt; ac("noktalar"); }
   else if (d.dsil) { if (d.emin) { yaz("defter", defter().filter(r => r.at !== +d.dsil)); cizDefter(); } else { d.emin = 1; b.textContent = "Emin misin?"; } }
 });
 $("#yardim").onclick = () => turGoster(Math.max(0, TUR.findIndex(t => t[0] === sekme)));
@@ -353,6 +419,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && se
 if (!secili) basAc();
 ac("hava");
 if (N && N.guncelBak) N.guncelBak(false);
+if (secili && oku("hatirGun", "") !== BUGUN()) { const h = hatirlatma(); if (h && belge()) { yaz("hatirGun", BUGUN()); setTimeout(() => bildir(h.m), 2500); } }
 $("#apk").hidden = !!N || !/Android/i.test(navigator.userAgent) || oku("apkKapali", false);
 $("#apkKapat").onclick = () => { yaz("apkKapali", true); $("#apk").hidden = true; };
 $("#apkIndir").onclick = () => bildir("İnince dosyaya dokun, sorulursa kuruluma izin ver");

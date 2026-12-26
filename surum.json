@@ -1,7 +1,7 @@
 {
- "kod": 1,
- "ad": "1.0",
- "sha256": "82a6d65618bf93032ee39fb5aaad4d3250feb843d06483ea771561097ca9f165",
- "not": "İlk sürüm: 40 dalış noktası",
+ "kod": 2,
+ "ad": "1.1",
+ "sha256": "1153fe66568c94fe4aa4a79d2d882cbb8a1f6f05a943b9d43c1f3fd176d3e468",
+ "not": "Dalış eğitimi, beceriler ve belgene göre öneriler eklendi",
  "apk": "DerinRota.apk"
 }

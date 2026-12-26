@@ -40,6 +40,7 @@
     <div id="haritaAlt"></div>
   </section>
   <section id="s-noktalar" hidden></section>
+  <section id="s-egitim" hidden></section>
   <section id="s-aktar" hidden></section>
   <section id="s-defter" hidden></section>
 </main>
@@ -47,7 +48,8 @@
   <button data-s="hava" class="acik"><svg viewBox="0 0 24 24"><path d="M3 15c2 0 2-2 4.500-2S10 15 12 15s2.500-2 4.500-2S19 15 21 15M3 20c2 0 2-2 4.500-2S10 20 12 20s2.500-2 4.500-2S19 20 21 20M12 3v7m-3-3l3 3 3-3"/></svg>Dalış</button>
   <button data-s="harita"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Harita</button>
   <button data-s="noktalar"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.500 6h.1M3.500 12h.1M3.500 18h.1"/></svg>Noktalar</button>
-  <button data-s="aktar"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9v3l2 1"/></svg>Bilgisayar</button>
+  <button data-s="egitim"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>Eğitim</button>
+  <button data-s="aktar"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9v3l2 1"/></svg>Aktar</button>
   <button data-s="defter"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Defter</button>
 </nav>
 <div id="basla" hidden role="dialog" aria-modal="true" aria-label="Dalış noktanı seç"><button id="basKapat" class="ikon" data-is="basKapat" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="basIc"></div></div>
@@ -57,6 +59,7 @@
 <script src="leaflet.js"></script>
 <script src="kara.js"></script>
 <script src="veri.js"></script>
+<script src="egitim.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

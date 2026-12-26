@@ -6,7 +6,9 @@ Türkiye'nin dört denizindeki dalış noktaları için hava, dalga, su sıcakl�
 - **Su sıcaklığı ve giysi:** kaç milimetre elbise gerektiği
 - **Harita:** Kaş'tan Amasra'ya 40 dalış noktası, şu anki duruma göre renkli; denizde istediğin noktayı da seçebilirsin
 - **Dalış bilgisayarına aktar:** bilgisayar ayarları (su tipi, derinlik alarmı), saatine gönderilecek GPX dosyası, paylaşılabilir dalış kartı
-- **Dalış defteri:** su sıcaklığı ve dalga kendiliğinden yazılır
+- **A'dan Z'ye dalış eğitimi:** 7 ders, kısa sınavlar ve 10 temel beceri; becerilerin tazeleme zamanı gelince hatırlatma
+- **Belgem:** kaç yıldız olduğunu (CMAS/TSSF, PADI, SSI) girersen derinlik sınırın, sana uygun noktalar, bu seviyede yapabileceklerin ve deneyebileceğin yeni beceriler gösterilir. Belge senin beyanındır; uygulama kurumla doğrulayamaz, TSSF belgeleri e-Devlet'te sorgulanır
+- **Dalış defteri:** su sıcaklığı ve dalga kendiliğinden yazılır; sonraki yıldız için dalış sayını sayar
 
 ## [⬇ Android: APK'yı indir](https://berathaytabh.github.io/derin-rota/DerinRota.apk)
 
@@ -26,7 +28,7 @@ Dalış bilgisayarları hava ve dalga bilgisini dışarıdan almaz. Bu yüzden u
 2. **GPX:** Garmin (Descent, Fenix, Forerunner) için Garmin Connect → Antrenman ve Planlama → Parkurlar → İçe Aktar → Cihaza Gönder. Suunto için Suunto uygulaması → Harita → Rotalar → İçe aktar.
 3. **Dalış kartı:** Shearwater, Mares, Cressi, Scubapro gibi nokta almayan cihazlarda kendi uygulamalarının dalış kaydına yapıştırılır.
 
-> Hava ve deniz bilgisi tahmindir; görüş mesafesi tahmin edilemez. Nokta konumları yaklaşıktır. Son kararı dalış merkezi ve dalış lideri verir. Türkiye'de tüplü dalış izinli alanlarda, belgeli dalgıçla ya da dalış merkeziyle yapılır.
+> Eğitim bölümü bilgi içindir, eğitmenin yerini tutmaz. Hava ve deniz bilgisi tahmindir; görüş mesafesi tahmin edilemez. Nokta konumları yaklaşıktır. Son kararı dalış merkezi ve dalış lideri verir. Türkiye'de tüplü dalış izinli alanlarda, belgeli dalgıçla ya da dalış merkeziyle yapılır.
 
 Veri: Open-Meteo (CC BY 4.0), OpenStreetMap katkıcıları (ODbL), EMODnet Bathymetry, GSHHG. Harita kitaplığı: Leaflet (BSD-2).
 

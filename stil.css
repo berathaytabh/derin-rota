@@ -87,3 +87,13 @@ i.nokta{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-a
 pre.kart{white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--yuz);border:1px solid var(--cizgi);border-radius:12px;padding:12px;margin:8px 0 12px}
 .oneriSatir b .nokta{margin-right:2px}
 @media (max-width:380px){.degerler{grid-template-columns:1fr}}
+.hatir{display:block;width:100%;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--hafif);border-left:4px solid var(--deniz);font-size:15px}
+.hatir.uyar{border-left-color:var(--kotu);color:var(--kotu);font-weight:600}
+.belgeKart{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--yuz);border:1px solid var(--cizgi);margin-bottom:10px}
+.belgeKart img{width:84px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+.belgeKart b{display:block;font-size:17px}.belgeKart small{display:block;color:var(--soluk);font-size:14px}
+.ilerleme{height:8px;border-radius:4px;background:var(--hafif);overflow:hidden;margin:6px 0 4px}.ilerleme i{display:block;height:100%;background:var(--iyi)}
+.sinav fieldset{border:0;padding:0;margin:14px 0 4px}.sinav legend{font-weight:600;padding:0;margin-bottom:2px}
+.adimlar{margin:4px 0 10px;padding-left:22px}.adimlar li{padding:4px 0}
+.baglanti{color:var(--vurgu);text-decoration:underline;font-size:14px;margin-left:4px}
+nav button{font-size:11px}
