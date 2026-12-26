@@ -65,7 +65,7 @@ async function yukle(zorla) {
     });
     hava = { lat: an.lat, lon: an.lon, at: Date.now(), dilim: h.timezone, saat, gun: h.daily.time.map((t, k) => ({ t: t * 1000, dogus: h.daily.sunrise[k] * 1000, batis: h.daily.sunset[k] * 1000 })), denizYok: !m || !saat.some(x => x.dalga != null) };
     yaz("hava", hava);
-  } catch (e) { if (an === yer) { yukleniyor = false; cizHava(false, true); } return; }
+  } catch (e) { if (an === yer) { yukleniyor = false; if (eski && eski.lat === an.lat && eski.lon === an.lon) { hava = eski; cizHava(); bildir("İnternet yok: " + saatYaz(eski.at) + " verisi gösteriliyor"); } else cizHava(false, true); } return; }
   yukleniyor = false; if (an === yer) cizHava();
 }
 const simdiki = () => { if (!hava) return null; const n = Date.now(); let b = hava.saat[0]; for (const s of hava.saat) if (s.t <= n) b = s; return b; };
@@ -91,6 +91,7 @@ function cizHava(bekle, hata) {
     ${egri(l48)}<div class="eksen"><span>Şimdi</span><span>Dalga, 48 saat</span><span>${saatYaz(l48[l48.length - 1].t)}</span></div>
     <p class="iyiSaat">${iyi ? "Bugün en iyi saatler: <b>" + saatYaz(iyi[0]) + "–" + saatYaz(iyi[1]) + "</b>" : "Bugün gündüz uygun saat görünmüyor" + (gunler.find(g => g.t > ny && g.iyi) ? ". En yakın uygun gün: <b>" + gunYaz(gunler.find(g => g.t > ny && g.iyi).t) + "</b>" : "")}</p></div>
   ${(() => { const h = hatirlatma(); return h ? `<button class="hatir${h.uyari ? " uyar" : ""}" data-s="${h.git}"${h.beceri ? ` data-acbec="${h.beceri}"` : ""}>${esc(h.m)}</button>` : ""; })()}
+  ${enIyiKutu()}
   <div class="degerler" id="degerler">
     <div><span>Su sıcaklığı</span><b>${sayi(s.su, 1)} °C</b></div><div><span>Giysi</span><b>${giysi(s.su)}</b></div>
     <div><span>Dalga</span><b>${sayi(s.dalga, 1)} m${s.periyot ? ", " + sayi(s.periyot) + " sn" : ""}</b></div><div><span>Dalga yönü</span><b>${ruzgarAd(s.dyon)}</b></div>
@@ -105,8 +106,10 @@ function cizHava(bekle, hata) {
   <div class="kay"><table><thead><tr><th>Saat</th><th></th><th>Dalga</th><th>Rüzgâr</th><th>Akıntı</th><th>Su</th></tr></thead><tbody>${l48.filter((x, k) => k < 36).map((x, k, a) => { const pp = puan(x).p, yeni = k === 0 || gunAnahtar(x.t) !== gunAnahtar(a[k - 1].t); return (yeni ? `<tr class="gun"><td colspan="6">${gunAnahtar(x.t) === bugun ? "Bugün" : gunYaz(x.t)}</td></tr>` : "") + `<tr><td>${saatYaz(x.t)}</td><td><i class="nokta" style="background:${RENK[pp]}" title="${DURUM_KISA[pp]}"></i></td><td>${sayi(x.dalga, 1)} m</td><td>${sayi(x.ruzgar)} ${ruzgarAd(x.yon).slice(0, 3)}</td><td>${sayi(x.akinti, 1)}</td><td>${sayi(x.su)}°</td></tr>`; }).join("")}</tbody></table></div>
   <p class="soluk">Dalga metre, rüzgâr ve akıntı km/sa. Yeşil uygun, turuncu dikkat, kırmızı uygun değil. Güncelleme: ${saatYaz(hava.at)}${bekle ? " (yenileniyor)" : ""}.</p>
   ${n ? `<h2>${esc(n.ad)}</h2><p>${esc(n.n)}</p><p class="soluk">${esc(n.yer)} · en çok ${n.d} m · ${SEVIYE[n.s]} · ${TUR_AD[n.t]} · ${n.g === "k" ? "kıyıdan girilir" : "tekneyle gidilir"}</p>` : ""}
+  <div id="berrak"><p class="soluk">Su berraklığı uydu verisinden yükleniyor…</p></div>${canliOzet()}${merkezAra()}<div id="gorus"></div>
   ${rehber()}`;
   if (N && N.yerKaydet) N.yerKaydet(yer.lat, yer.lon, yer.ad);
+  berraklikGetir(); gorusGetir();
 }
 const kaynaklar = () => `<details><summary>Uygulama ve kaynaklar</summary><div><p>Hava ve deniz: Open-Meteo (CC BY 4.0). Harita: OpenStreetMap katkıcıları. Derinlik: EMODnet. Kıyı çizgisi: GSHHG. Noktalar: dalış merkezlerinin ve turizm kaynaklarının bilinen noktaları; konumlar yaklaşıktır.</p><p>Seçimlerin ve defterin yalnızca bu cihazda durur.</p>${N && N.surum ? `<p>Sürüm ${esc(N.surum())}. Yeni sürüm günde bir kez kendiliğinden aranır.</p><button class="dugme ikinci" data-is="guncelBak">Güncelleme ara</button>` : `<p><b>iPhone:</b> Safari'de Paylaş, sonra Ana Ekrana Ekle. <b>Android:</b> <a href="${ADRES}${window.APK}">APK'yı indir</a>; ana ekran widget'ı APK'da var.</p>`}<p class="soluk" style="margin-top:12px">${AD} © 2026 Berat Hayta. Tüm hakları saklıdır.</p></div></details>`;
 const rehber = () => `<h2>Güvenli dalış</h2>
@@ -253,7 +256,9 @@ function cizAktar() {
   <h2>3. Dalış kartı</h2>
   <pre class="kart">${s ? esc(kartMetni()) : "Önce hava yüklensin."}</pre>
   <div class="ikili"><button class="dugme" data-is="kartPaylas">Paylaş</button><button class="dugme ikinci" data-is="kartKopyala">Kopyala</button></div>
-  <p class="soluk" style="margin-top:10px">Kartı dalış eşine, dalış merkezine ya da dalış kaydının not alanına gönderebilirsin.</p>`;
+  <p class="soluk" style="margin-top:10px">Kartı dalış eşine, dalış merkezine ya da dalış kaydının not alanına gönderebilirsin.</p>
+  ${alarmHTML()}${basincHTML()}${hesapHTML()}`;
+  hesapla();
 }
 async function paylas(metin) { if (N && N.paylas) return N.paylas(metin); if (navigator.share) try { await navigator.share({ text: metin }); return; } catch (e) { return; } kopyala(metin); }
 async function kopyala(metin) { try { await navigator.clipboard.writeText(metin); bildir("Kopyalandı"); } catch (e) { bildir("Kopyalanamadı"); } }
@@ -263,14 +268,15 @@ const defter = () => oku("defter", []);
 function cizDefter() {
   const l = defter(), s = simdiki(), simdi = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const top = l.reduce((a, r) => a + (r.sure || 0), 0), enD = l.reduce((a, r) => Math.max(a, r.derin || 0), 0);
-  $("#s-defter").innerHTML = `<h2>Dalış defteri</h2><p class="soluk">${l.length ? l.length + " dalış · toplam " + top + " dakika · en derin " + sayi(enD) + " m" : "İlk dalışını kaydet. Su sıcaklığı ve dalga kendiliğinden eklenir."}</p>
+  $("#s-defter").innerHTML = `<h2>Dalış defteri</h2><p class="soluk">${l.length ? l.length + " dalış (" + l.filter(r => r.onay).length + " onaylı) · toplam " + top + " dakika · en derin " + sayi(enD) + " m" : "İlk dalışını kaydet. Su sıcaklığı ve dalga kendiliğinden eklenir."}</p>
   <label>Nokta<input id="dYer" value="${esc(yer.ad)}"></label>
   <div class="ikili"><label>Tarih ve saat<input id="dZaman" type="datetime-local" value="${simdi}"></label><label>En çok derinlik (m)<input id="dDerin" type="number" inputmode="decimal" min="0" max="150" step="0.1"></label></div>
   <div class="ikili"><label>Süre (dakika)<input id="dSure" type="number" inputmode="numeric" min="1" max="400"></label><label>Görüş (m)<input id="dGorus" type="number" inputmode="numeric" min="0" max="60"></label></div>
   <label>Dalış eşi<input id="dEs" autocomplete="off"></label>
   <label>Not (ne gördün, tüp basıncı, ağırlık)<textarea id="dNot"></textarea></label>
   <button class="dugme genis" style="margin-top:12px" data-is="dalisKaydet">Dalışı kaydet</button>
-  ${l.length ? "<h2>Dalışlarım</h2>" + l.map((r, k) => `<div class="kayit"><div><b>${l.length - k}. ${esc(r.yer)}</b><small class="soluk" style="display:block">${new Date(r.at).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })} · ${r.derin != null ? sayi(r.derin, 1) + " m" : "–"} · ${r.sure ? r.sure + " dk" : "–"}${r.su != null ? " · su " + sayi(r.su, 1) + " °C" : ""}${r.dalga != null ? " · dalga " + sayi(r.dalga, 1) + " m" : ""}${r.gorus ? " · görüş " + r.gorus + " m" : ""}${r.es ? " · eş: " + esc(r.es) : ""}</small>${r.not ? `<p style="margin:4px 0 0">${esc(r.not)}</p>` : ""}</div><button data-dsil="${r.at}">Sil</button></div>`).join("") : ""}
+  ${l.length ? "<h2>Dalışlarım</h2>" + l.map((r, k) => `<div class="kayit"><div><b>${l.length - k}. ${esc(r.yer)}</b><small class="soluk" style="display:block">${new Date(r.at).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })} · ${r.derin != null ? sayi(r.derin, 1) + " m" : "–"} · ${r.sure ? r.sure + " dk" : "–"}${r.su != null ? " · su " + sayi(r.su, 1) + " °C" : ""}${r.dalga != null ? " · dalga " + sayi(r.dalga, 1) + " m" : ""}${r.gorus ? " · görüş " + r.gorus + " m" : ""}${r.es ? " · eş: " + esc(r.es) : ""}</small>${r.not ? `<p style="margin:4px 0 0">${esc(r.not)}</p>` : ""}${profilSVG(r.profil)}${r.onay ? `<small class="iyi" style="display:block">✓ Onaylayan: ${esc(r.onay.ad)} (TSSF ${esc(r.onay.no)})</small>` : `<button class="baglanti" data-a="onayIste" data-at="${r.at}">Onay iste</button>`}</div><button data-dsil="${r.at}">Sil</button></div>`).join("") : ""}
+  ${defterEk()}
   <h2>Yedek</h2><p class="soluk">Defter yalnızca bu cihazda durur. Telefon değiştirmeden önce yedeğini al.</p>
   <div class="ikili"><button class="dugme ikinci" data-is="yedekVer">Yedeği paylaş</button><button class="dugme ikinci" data-is="yedekAc">Yedeği yükle</button></div><div id="yedekAl"></div>`;
 }
@@ -309,12 +315,12 @@ function cizEgitim() {
   let ust;
   if (!b || belgeDuzen) ust = belgeForm();
   else {
-    const v = SEVIYELER[b.s], sonraki = SEVIYELER[b.s + 1], gerek = b.s === 1 ? 20 : b.s === 2 ? 50 : null, say = l.filter(r => !b.tarih || r.at >= Date.parse(b.tarih)).length;
+    const v = SEVIYELER[b.s], sonraki = SEVIYELER[b.s + 1], gerek = b.s === 1 ? 20 : b.s === 2 ? 50 : null, say = l.filter(r => r.onay && (!b.tarih || r.at >= Date.parse(b.tarih))).length;
     const z = tazelenecek(), o = onerilen();
     ust = `<h2>Belgem</h2><div class="belgeKart">${b.foto ? `<img src="${b.foto}" alt="Belge fotoğrafı">` : ""}<div><b>${esc(v.ad)}</b><small>${esc(b.kurum || v.es || "")}</small><small>${v.d ? "Derinlik sınırın: " + v.d + " m" : "Tüplü dalış yalnızca eğitmenle"} · kendi beyanın</small></div></div>
       <p class="soluk">${esc(v.not)}</p><button class="dugme ikinci" data-is="belgeDegis">Belgemi değiştir</button>
       <h2>Bu seviyede yapabileceklerin</h2>${v.yapar.map(y => `<div class="madde">${esc(y)}</div>`).join("")}
-      ${sonraki && gerek ? `<h2>Sonraki seviye: ${esc(sonraki.ad.split(" (")[0])}</h2><p>TSSF'ye göre bu belgeyi aldıktan sonra en az <b>${gerek}</b> onaylı dalış gerekir${b.s === 2 ? "; ayrıca 18 yaş, ilkyardım, yön bulma ve derin dalış uzmanlıkları" : "; ayrıca 15 yaş"}. Defterinde bu belgeden sonra ${say} dalış var.</p><div class="ilerleme"><i style="width:${Math.min(100, say / gerek * 100)}%"></i></div>` : ""}
+      ${sonraki && gerek ? `<h2>Sonraki seviye: ${esc(sonraki.ad.split(" (")[0])}</h2><p>TSSF'ye göre bu belgeyi aldıktan sonra en az <b>${gerek}</b> onaylı dalış gerekir${b.s === 2 ? "; ayrıca 18 yaş, ilkyardım, yön bulma ve derin dalış uzmanlıkları" : "; ayrıca 15 yaş"}. Defterinde bu belgeden sonra eğitmen onaylı ${say} dalış var.</p><div class="ilerleme"><i style="width:${Math.min(100, say / gerek * 100)}%"></i></div>` : ""}
       ${z.length ? `<h2>Tazeleme zamanı gelen beceriler</h2>${z.map(x => `<button class="oneriSatir" data-beceri="${x.id}"><span>${bt[x.id] ? Math.floor((Date.now() - bt[x.id]) / AY) + " ay" : "hiç"}</span><div><b>${esc(x.ad)}</b><small>${x.ay} ayda bir çalışılmalı</small></div></button>`).join("")}` : ""}
       ${o.length ? `<h2>Deneyebileceğin yeni beceriler</h2>${o.slice(0, 5).map(u => `<div class="madde"><b>${esc(u.ad)}</b>${esc(u.n)}${u.t ? ` <button class="baglanti" data-suzt="${u.t[0]}">İlgili noktalar</button>` : ""}</div>`).join("")}<p class="soluk">Uzmanlıklar dalış merkezlerinde birkaç günlük kurslarla alınır.</p>` : ""}`;
   }
@@ -326,6 +332,7 @@ function cizEgitim() {
       <button class="dugme" data-sinav="${d.id}">Yanıtlarımı kontrol et</button><p class="soluk" id="sonuc-${d.id}"></p></div></div></details>`).join("")}
     <h2 id="beceriler">Beceriler</h2><p class="soluk">Adımlar hatırlatma içindir. Çalıştığında işaretle; zamanı gelince sana hatırlatırım.</p>
     ${BECERI.map(x => `<details data-bec="${x.id}"><summary>${esc(x.ad)}</summary><div><ol class="adimlar">${x.a.map(a => `<li>${esc(a)}</li>`).join("")}</ol><p class="soluk">${esc(x.ip)}</p><p class="soluk">${bt[x.id] ? "Son çalışma: " + new Date(bt[x.id]).toLocaleDateString("tr-TR") : "Henüz işaretlemedin"} · ${x.ay} ayda bir</p><button class="dugme ikinci" data-calistim="${x.id}">Bugün çalıştım</button></div></details>`).join("")}
+    ${canliRehberi()}
     <p class="soluk" style="margin-top:14px">Seviye sınırları TSSF Donanımlı Dalış Talimatı'na ve PADI/SSI eşdeğerlerine göredir; güncel kurallar için federasyona ve dalış merkezine danış.</p>`;
 }
 
@@ -348,7 +355,7 @@ const TUR = [
   ["harita", "#harita", "Harita", "Daireler dalış noktaları, rengi şu anki durumdur. Birine dokun, Bu noktayı seç de. Denizde boş bir yere dokunursan orası da seçilir."],
   ["noktalar", "#s-noktalar .dugme", "Yakınındakiler", "Konumuna en yakın noktaları sırayla görürsün. Başlangıç, batık ya da şu an uygun olanlara göre süzebilirsin."],
   ["egitim", "#s-egitim h2", "Eğitim ve belgen", "A'dan Z'ye dalış dersleri, beceriler ve kısa sınavlar burada. Belgeni (kaç yıldız olduğunu) girersen derinlik sınırını, uygun noktaları ve deneyebileceğin yeni becerileri sana göre gösteririm."],
-  ["aktar", "#s-aktar h2", "Dalış bilgisayarı", "Bilgisayarına girilecek ayarlar, saatine gönderilecek GPX dosyası ve paylaşılacak dalış kartı burada."],
+  ["aktar", "#s-aktar h2", "Araçlar", "Dalış bilgisayarı ayarları, saatine gönderilecek GPX, dalış kartı, dönüş alarmı, en yakın basınç odaları ve nitrox hesaplayıcı burada."],
   ["defter", "#s-defter h2", "Defter", "Dalışlarını kaydet. Su sıcaklığı ve dalga kendiliğinden yazılır. Yedeğini almayı unutma."]
 ];
 let turNo = -1;

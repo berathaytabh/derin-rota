@@ -8,7 +8,16 @@ Türkiye'nin dört denizindeki dalış noktaları için hava, dalga, su sıcakl�
 - **Dalış bilgisayarına aktar:** bilgisayar ayarları (su tipi, derinlik alarmı), saatine gönderilecek GPX dosyası, paylaşılabilir dalış kartı
 - **A'dan Z'ye dalış eğitimi:** 7 ders, kısa sınavlar ve 10 temel beceri; becerilerin tazeleme zamanı gelince hatırlatma
 - **Belgem:** kaç yıldız olduğunu (CMAS/TSSF, PADI, SSI) girersen derinlik sınırın, sana uygun noktalar, bu seviyede yapabileceklerin ve deneyebileceğin yeni beceriler gösterilir. Belge senin beyanındır; uygulama kurumla doğrulayamaz, TSSF belgeleri e-Devlet'te sorgulanır
-- **Dalış defteri:** su sıcaklığı ve dalga kendiliğinden yazılır; sonraki yıldız için dalış sayını sayar
+- **Dalış defteri:** su sıcaklığı ve dalga kendiliğinden yazılır; dalış bilgisayarının UDDF ya da Garmin FIT dosyasından derinlik profiliyle aktarılır
+- **Eğitmen onaylı defter:** eğitmen dalışı QR kodla imzalar; sonraki yıldız için yalnız onaylı dalışlar sayılır
+- **Bu hafta nereye dalayım:** seviyene, havaya ve uzaklığa göre en iyi 3 nokta
+- **Su berraklığı:** NOAA uydu verisinden yaklaşık görüş tahmini
+- **Dönüş alarmı ve basınç odaları:** dönmezsen yakınına haber (Android'de SMS), en yakın basınç odaları ve telefonları
+- **Canlı rehberi:** bölgede görebileceğin canlılar, aslan balığı gibi istilacı türler için bildirim
+- **Nitrox ve hava hesaplayıcı:** MOD, ppO2, EAD, hava tüketimi ve süre
+- **Yetkili dalış merkezleri:** yakındaki merkezler ve e-Devlet'te yetki sorgulama
+- **İnternetsiz:** son açılan veriler teknede internet yokken de görünür
+- **Garmin saat uygulaması:** yakında Connect IQ mağazasında
 
 ## [⬇ Android: APK'yı indir](https://berathaytabh.github.io/derin-rota/DerinRota.apk)
 

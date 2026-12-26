@@ -11,4 +11,8 @@ Bu haklar aşağıdaki üçüncü taraf parçalarını kapsamaz, onlar kendi lis
 - Leaflet: BSD 2-Clause, © Volodymyr Agafonkin, CloudMade
 - Harita ve yer adları: © OpenStreetMap katkıcıları, ODbL
 - Hava ve deniz verisi: Open-Meteo, CC BY 4.0
+- QR kodu üretme: qrcode-generator, MIT, © Kazuhiko Arase
+- QR kodu okuma: jsQR, Apache-2.0, © Cosmo Wolfe
+- Su berraklığı: NOAA CoastWatch (VIIRS Kd490), kamu malı
+- Basınç odası listesi: TSSF (tssf.gov.tr)
 - Kıyı çizgisi: GSHHG (Wessel ve Smith), LGPL. Derinlik: EMODnet Bathymetry
