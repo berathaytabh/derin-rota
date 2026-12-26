@@ -1,7 +1,7 @@
 {
  "kod": 5,
- "ad": "1.4",
- "sha256": "92341066fd8105bbbb82c819785391849b70aa60665becbddf50627ff964f7ab",
- "not": "Uygulama artık her açılışta en güncel sürümü internetten açar; yeni APK çıkınca hemen haber verir",
+ "ad": "1.4.1",
+ "sha256": "271c17d25ae5b81cb911550428e1f1a93c0f9acdea526ec4c3026bdd8a15f2df",
+ "not": "Dalıcı görüş raporları açıldı",
  "apk": "DerinRota.apk"
 }

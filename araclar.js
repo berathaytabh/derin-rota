@@ -72,13 +72,15 @@ function berrakMetin(b) {
 }
 
 // ---- 3. Dalıcı görüş raporları (ücretsiz Firebase; proje açılınca doldurulur)
-const GORUS = { proje: "", anahtar: "" };   // Firebase proje kimliği ve web API anahtarı. Boşken özellik kapalıdır.
+const GORUS = { proje: "derin-rota", anahtar: "AIzaSyAOyg7uw30t0TEzAnoKYowWjfSV-GIVAsM" };   // Firebase proje kimliği ve web API anahtarı. Boşken özellik kapalıdır.
 const fsAdres = yol => `https://firestore.googleapis.com/v1/projects/${GORUS.proje}/databases/(default)/documents/${yol}?key=${GORUS.anahtar}`;
+// Nokta kimliği adından üretilir (sıra numarası değil), noktalar yeniden sıralansa da raporlar yerinde kalır.
+const noktaKimlik = n => (n.ad + "-" + n.yer.split(",")[0]).toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 async function gorusGetir() {
   const k = $("#gorus"), n = nokta(); if (!k || !n) return;
   if (!GORUS.proje) { k.innerHTML = `<p class="soluk">Dalıcıların görüş raporları yakında burada olacak.</p>`; return; }
   try {
-    const j = await fetch(fsAdres(`noktalar/${yer.i}/gorus`) + "&orderBy=ts%20desc&pageSize=8").then(r => r.json()), l = (j.documents || []).map(d => { const f = d.fields; return { ts: +f.ts.integerValue, g: +f.gorus.integerValue, a: f.akinti ? f.akinti.stringValue : "", n: f.not ? f.not.stringValue : "" }; }).filter(r => Date.now() - r.ts < 7 * 864e5);
+    const j = await fetch(fsAdres(`noktalar/${noktaKimlik(nokta())}/gorus`) + "&orderBy=ts%20desc&pageSize=8").then(r => r.json()), l = (j.documents || []).map(d => { const f = d.fields; return { ts: +f.ts.integerValue, g: +f.gorus.integerValue, a: f.akinti ? f.akinti.stringValue : "", n: f.not ? f.not.stringValue : "" }; }).filter(r => Date.now() - r.ts < 7 * 864e5);
     k.innerHTML = `<h2>Dalıcıların raporları</h2>${l.length ? l.map(r => `<div class="madde"><b>Görüş ${r.g} m${r.a ? " · akıntı " + esc(r.a) : ""}</b>${new Date(r.ts).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })}${r.n ? " · " + esc(r.n) : ""}</div>`).join("") : '<p class="soluk">Son 7 günde rapor yok.</p>'}
       <details><summary>Bugünkü görüşü bildir</summary><div><div class="ikili"><label>Görüş (m)<input id="gG" type="number" inputmode="numeric" min="0" max="60"></label><label>Akıntı<select id="gA"><option>yok</option><option>hafif</option><option>orta</option><option>güçlü</option></select></label></div><label>Not<input id="gN" maxlength="120"></label><button class="dugme" style="margin-top:12px" data-a="gorusGonder">Gönder</button><p class="soluk">Rapor herkese açık görünür; adın gönderilmez.</p></div></details>`;
   } catch (e) { k.innerHTML = '<p class="soluk">Görüş raporları alınamadı.</p>'; }
@@ -274,7 +276,7 @@ const ARAC = {
   gorusGonder: async () => {
     const g = parseInt($("#gG").value); if (!(g >= 0 && g <= 60)) return bildir("Görüşü metre olarak yaz");
     const f = { ts: { integerValue: String(Date.now()) }, gorus: { integerValue: String(g) }, akinti: { stringValue: $("#gA").value }, not: { stringValue: $("#gN").value.trim().slice(0, 120) } };
-    try { const r = await fetch(fsAdres(`noktalar/${yer.i}/gorus`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) }); if (!r.ok) throw 0; bildir("Teşekkürler, raporun eklendi"); gorusGetir(); } catch (e) { bildir("Gönderilemedi"); }
+    try { const r = await fetch(fsAdres(`noktalar/${noktaKimlik(nokta())}/gorus`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) }); if (!r.ok) throw 0; bildir("Teşekkürler, raporun eklendi"); gorusGetir(); } catch (e) { bildir("Gönderilemedi"); }
   }
 };
 const disariAc = u => { const a = document.createElement("a"); a.href = u; if (!N) { a.target = "_blank"; a.rel = "noopener"; } document.body.append(a); a.click(); a.remove(); };
