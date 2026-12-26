@@ -1,7 +1,7 @@
 {
  "kod": 5,
- "ad": "1.4.1",
- "sha256": "271c17d25ae5b81cb911550428e1f1a93c0f9acdea526ec4c3026bdd8a15f2df",
- "not": "Dalıcı görüş raporları açıldı",
+ "ad": "1.4.2",
+ "sha256": "900add6ac42bfeee21b3adc50c72acb232ac09ed3270284ae1317d0d59d74b59",
+ "not": "Dalıcı görüş raporları açıldı; nokta değişince boş ekran kalması düzeltildi",
  "apk": "DerinRota.apk"
 }

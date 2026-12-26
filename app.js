@@ -57,7 +57,7 @@ async function yukle(zorla) {
   yukleniyor = true; if (!hava || hava.lat !== an.lat) { hava = eski && eski.lat === an.lat && eski.lon === an.lon ? eski : null; cizHava(true); }
   try {
     const [h, d] = await Promise.all([al(HAVA_URL(an)), al(DENIZ_URL(an)).catch(() => null)]);
-    if (an !== yer) return;
+    if (an !== yer) { yukleniyor = false; return yukle(); }   // yükleme sürerken nokta değiştiyse yenisini yükle
     const s = h.hourly, m = d && d.hourly, saat = s.time.map((t, k) => {
       const j = m ? m.time.indexOf(t) : -1, g = (a, x) => j >= 0 && m[a] ? m[a][j] ?? null : null;
       return { t: t * 1000, hava: s.temperature_2m[k], kod: s.weather_code[k], ruzgar: s.wind_speed_10m[k], yon: s.wind_direction_10m[k], hamle: s.wind_gusts_10m[k], yagis: s.precipitation_probability[k], gorus: s.visibility ? s.visibility[k] : null,
@@ -65,7 +65,7 @@ async function yukle(zorla) {
     });
     hava = { lat: an.lat, lon: an.lon, at: Date.now(), dilim: h.timezone, saat, gun: h.daily.time.map((t, k) => ({ t: t * 1000, dogus: h.daily.sunrise[k] * 1000, batis: h.daily.sunset[k] * 1000 })), denizYok: !m || !saat.some(x => x.dalga != null) };
     yaz("hava", hava);
-  } catch (e) { if (an === yer) { yukleniyor = false; if (eski && eski.lat === an.lat && eski.lon === an.lon) { hava = eski; cizHava(); bildir("İnternet yok: " + saatYaz(eski.at) + " verisi gösteriliyor"); } else cizHava(false, true); } return; }
+  } catch (e) { yukleniyor = false; if (an !== yer) return yukle(); { if (eski && eski.lat === an.lat && eski.lon === an.lon) { hava = eski; cizHava(); bildir("İnternet yok: " + saatYaz(eski.at) + " verisi gösteriliyor"); } else cizHava(false, true); } return; }
   yukleniyor = false; if (an === yer) cizHava();
 }
 const simdiki = () => { if (!hava) return null; const n = Date.now(); let b = hava.saat[0]; for (const s of hava.saat) if (s.t <= n) b = s; return b; };
