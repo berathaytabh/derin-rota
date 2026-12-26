@@ -11,7 +11,8 @@ APK SHA-256:          82a6d65618bf93032ee39fb5aaad4d3250feb843d06483ea771561097c
 Kaynak arşivi SHA-256: ccde20b0e9d419d47fb664b0e58e20d5af42592e6434e3e4f520cbeb6fc45d33
 (DerinRota_kaynak_1.0.tar.gz, hak sahibinde saklıdır, yayımlanmaz)
 
+
 Sürüm 1.1, 2026-12-26
-APK SHA-256:          f82318dc29aa50b272b56579e26156bf93a2bd7a878e9047bdb18099a83795a7
-Kaynak arşivi SHA-256: 748317a93a4ca46158014a796e844a1a09893ce1fe5d1ce4b619ece5488433f6
+APK SHA-256:          676213244ee33f647db90b1bf5eb237d476a3f75995bd3e44a0bb6161f401492
+Kaynak arşivi SHA-256: 64fe6eac2114bf22c581b061b48e998cdf996bd5851e857dc3bd4a0b4328ea50
 (DerinRota_kaynak_1.1.tar.gz, hak sahibinde saklıdır, yayımlanmaz)

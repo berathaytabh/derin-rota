@@ -3,8 +3,9 @@
 const $ = s => document.querySelector(s), N = window.Yerel || null;   // Yerel: Android köprüsü
 const AD = window.AD, ADRES = window.ADRES;
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const oku = (k, y) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch (e) { return y; } };
-const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+// Aynı GitHub adresindeki öbür uygulamalarla (Balık Havası) karışmasın diye tüm kayıtlar "dr." ile başlar
+const oku = (k, y) => { try { return JSON.parse(localStorage.getItem("dr." + k)) ?? y; } catch (e) { return y; } };
+const yaz = (k, v) => { try { localStorage.setItem("dr." + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const SAAT = 3600000, sayi = (v, n = 0) => v == null || isNaN(v) ? "–" : v.toFixed(n).replace(".", ",").replace(/^-(?=0(,0+)?$)/, "").replace("-", "−");
 const RUZGAR = ["Yıldız", "Poyraz", "Gündoğusu", "Keşişleme", "Kıble", "Lodos", "Günbatısı", "Karayel"], ruzgarAd = d => d == null ? "–" : RUZGAR[Math.round(d / 45) % 8];
 const bildir = m => { const b = $("#bildirim"); b.textContent = m; b.classList.add("var"); clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove("var"), 3500); };
