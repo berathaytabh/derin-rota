@@ -1,7 +1,7 @@
 // Derin Rota: uygulama dosyaları önce internetten (hep son sürüm), yoksa telefondaki kopyadan.
 // İnternetsiz kullanım: harita döşemeleri ve hava/deniz/uydu verileri de son hâlleriyle saklanır.
 const DEPO = "derin-rota", VERI = "derin-rota-veri", DOSYA = ["./", "app.js", "veri.js", "egitim.js", "rehber.js", "araclar.js", "kara.js", "leaflet.js", "leaflet.css", "stil.css", "manifest.webmanifest", "icon-192.png", "lib/qr.js"];
-const DIS = /(^|\.)tile\.openstreetmap\.org$|open-meteo\.com$|coastwatch\.pfeg\.noaa\.gov$/;
+const DIS = /(^|\.)tile\.openstreetmap\.org$|open-meteo\.com$|wmts\.marine\.copernicus\.eu$/;
 self.addEventListener("install", e => e.waitUntil(caches.open(DEPO).then(c => c.addAll(DOSYA)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 async function sinirla(c, n) { const k = await c.keys(); for (let i = 0; i < k.length - n; i++) await c.delete(k[i]); }

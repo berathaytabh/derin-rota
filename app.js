@@ -99,7 +99,7 @@ function cizHava(bekle, hata) {
     <div><span>Akıntı</span><b>${sayi(s.akinti, 1)} km/sa</b></div><div><span>Hava</span><b>${sayi(s.hava)} °C, ${HAVA_AD(s.kod)}</b></div>
     <div><span>Gün doğumu</span><b>${saatYaz(bg.dogus)}</b></div><div><span>Gün batımı</span><b>${saatYaz(bg.batis)}</b></div>
   </div>
-  <p class="soluk" style="margin-top:10px">Su sıcaklığı yüzeyindir; derinde birkaç derece daha soğuk olabilir. Görüş mesafesi tahmin edilemez, dalış merkezine sor.</p>
+  <p class="soluk" style="margin-top:10px">Su sıcaklığı yüzeyindir; derinde birkaç derece daha soğuk olabilir. Görüş tahmini kabadır, dalış merkezine de sor.</p>
   <h2>Önümüzdeki günler</h2>
   ${gunler.map(g => `<div class="renkli"><i style="background:${RENK[g.p]}"></i><div style="flex:1"><b>${gunAnahtar(g.t) === bugun ? "Bugün" : gunYaz(g.t)}</b><small class="soluk" style="display:block">${g.iyi ? "Uygun: " + saatYaz(g.iyi[0]) + "–" + saatYaz(g.iyi[1]) : DURUM_KISA[g.p]} · dalga en çok ${sayi(g.dalga, 1)} m · rüzgâr ${sayi(g.ruzgar)} km/sa${g.su != null ? " · su " + sayi(g.su) + " °C" : ""}</small></div></div>`).join("")}
   <h2 id="saatler">Saat saat</h2>

@@ -13,6 +13,6 @@ Bu haklar aşağıdaki üçüncü taraf parçalarını kapsamaz, onlar kendi lis
 - Hava ve deniz verisi: Open-Meteo, CC BY 4.0
 - QR kodu üretme: qrcode-generator, MIT, © Kazuhiko Arase
 - QR kodu okuma: jsQR, Apache-2.0, © Cosmo Wolfe
-- Su berraklığı: NOAA CoastWatch (VIIRS Kd490), kamu malı
+- Su berraklığı: E.U. Copernicus Marine Service Information (Kd490)
 - Basınç odası listesi: TSSF (tssf.gov.tr)
 - Kıyı çizgisi: GSHHG (Wessel ve Smith), LGPL. Derinlik: EMODnet Bathymetry

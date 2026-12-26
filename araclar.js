@@ -37,26 +37,38 @@ function enIyiKutu() {
   return `<div id="eniyi"><h2>Bu hafta en iyi 3 nokta</h2><p class="soluk">${b && b.s > 0 ? "Seviyene" : "Başlangıç seviyesine"}, dalgaya ve ${oku("konum", null) ? "sana" : "seçtiğin noktaya"} uzaklığa göre.</p>${l.map(m => `<button class="oneriSatir" data-nokta="${m.i}"><span>${sayi(m.km, m.km < 10 ? 1 : 0)} km</span><div><b><i class="nokta" style="background:${RENK[m.pp]}"></i> ${esc(m.ad)}</b><small>${esc(m.yer)} · ${gunAdi(v, m.g)} ${DURUM_KISA[m.pp].toLocaleLowerCase("tr")} · ${m.d} m</small></div></button>`).join("")}</div>`;
 }
 
-// ---- 4. Su berraklığı (uydu, NOAA CoastWatch ERDDAP, hesapsız)
-const BERRAK_VERI = ["nesdisNPPN20S3AkdSCIDINEOFDaily", "nesdisVHNSQkd490Weekly"];
+// ---- 4. Su berraklığı (uydu, Copernicus Marine WMTS, hesapsız; Akdeniz-Ege ve Karadeniz-Marmara günlük boşluksuz Kd490)
+const BERRAK_VERI = [
+  "OCEANCOLOUR_MED_BGC_L4_NRT_009_142/cmems_obs-oc_med_bgc-transp_nrt_l4-gapfree-multi-1km_P1D-m_202611/KD490",
+  "OCEANCOLOUR_BLK_BGC_L4_NRT_009_152/cmems_obs-oc_blk_bgc-transp_nrt_l4-gapfree-multi-1km_P1D-m_202611/KD490"];
+function karoNokta(lat, lon, z) {   // EPSG:3857 karo ve karo içi piksel
+  const n = 2 ** z, x = (lon + 180) / 360 * n, r = lat * Math.PI / 180, y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  return { col: Math.floor(x), row: Math.floor(y), i: Math.floor((x % 1) * 256), j: Math.floor((y % 1) * 256) };
+}
 async function berraklikGetir() {
   const k = $("#berrak"); if (!k) return; const an = yer, ad = an.lat.toFixed(2) + "," + an.lon.toFixed(2), c = oku("berrak", {});
   const yaz_ = b => { if ($("#berrak") && an === yer) $("#berrak").innerHTML = berrakMetin(b); };
   if (c[ad] && Date.now() - c[ad].at < 12 * SAAT) return yaz_(c[ad]);
-  for (const id of BERRAK_VERI) {
-    try {
-      const d = 0.12, u = `https://coastwatch.pfeg.noaa.gov/erddap/griddap/${id}.json?kd_490[(last)][(0.0)][(${(an.lat + d).toFixed(3)}):1:(${(an.lat - d).toFixed(3)})][(${(an.lon - d).toFixed(3)}):1:(${(an.lon + d).toFixed(3)})]`;
-      const j = await al(u), r = j.table.rows, ci = j.table.columnNames.indexOf("kd_490"), v = r.map(x => x[ci]).filter(x => x != null && !isNaN(x));
-      if (!v.length) continue;
-      const b = { at: Date.now(), kd: v.reduce((a, x) => a + x, 0) / v.length, t: r[0][0], id }; c[ad] = b; yaz("berrak", c); return yaz_(b);
-    } catch (e) {}
+  const d = 0.03, noktalar = [[0, 0], [d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]];   // kıyıda boş piksel olursa çevresine bakar
+  const sira = "KM".includes(denizi(an.lat, an.lon)) ? [...BERRAK_VERI].reverse() : BERRAK_VERI;   // Karadeniz ve Marmara önce Karadeniz verisine bakar
+  for (const id of sira) {
+    const v = (await Promise.all(noktalar.map(async ([a, o]) => {
+      try {
+        const p = karoNokta(an.lat + a, an.lon + o, 10);
+        const j = await al(`https://wmts.marine.copernicus.eu/teroWmts/?service=WMTS&request=GetFeatureInfo&layer=${id}&tilematrixset=EPSG:3857&tilematrix=10&tilerow=${p.row}&tilecol=${p.col}&i=${p.i}&j=${p.j}&INFOFORMAT=application/json`);
+        const f = j && j.features && j.features[0]; return f ? f.properties.value : null;
+      } catch (e) { return null; }
+    }))).filter(x => typeof x === "number" && x > 0);
+    if (!v.length) continue;
+    const b = { at: Date.now(), kd: v.reduce((a, x) => a + x, 0) / v.length }; c[ad] = b; yaz("berrak", c); return yaz_(b);
   }
   yaz_(null);
 }
 function berrakMetin(b) {
-  if (!b) return `<p class="soluk">Su berraklığı: bu nokta için uydu verisi alınamadı (kıyıya çok yakın ya da bulut).</p>`;
-  const kd = b.kd, s = kd < 0.04 ? "Çok berrak" : kd < 0.07 ? "Berrak" : kd < 0.12 ? "Orta" : kd < 0.2 ? "Bulanık" : "Çok bulanık", gun = Math.round((Date.now() - Date.parse(b.t)) / 864e5);
-  return `<div class="madde"><b>Su berraklığı: ${s}</b>Uydu tahmini, kaba görüş ${sayi(1 / kd, 0)}–${sayi(1.7 / kd, 0)} m. Veri ${gun <= 1 ? "dünkü" : gun + " gün önceki"} (${new Date(b.t).toLocaleDateString("tr-TR")}). Kıyıda ve dipte görüş farklı olabilir; dalış merkezine sor.</div>`;
+  if (!b) return `<p class="soluk">Su berraklığı: bu nokta için uydu verisi alınamadı.</p>`;
+  const kd = b.kd, s = kd < 0.04 ? "Çok berrak" : kd < 0.07 ? "Berrak" : kd < 0.12 ? "Orta" : kd < 0.25 ? "Bulanık" : "Çok bulanık";
+  const a = Math.round(1 / kd), u = Math.round(1.7 / kd), g = a >= 40 ? "40 m'den fazla" : `${a}–${Math.min(u, 40)}${u > 40 ? "+" : ""} m`;
+  return `<div class="madde"><b>Su berraklığı: ${s}</b>Uydu tahmini, açık sudaki kaba görüş ${g}. Son günün verisi (Copernicus Marine). Kıyıda, dipte ve dalgadan sonra görüş daha düşük olabilir; dalış merkezine sor.</div>`;
 }
 
 // ---- 3. Dalıcı görüş raporları (ücretsiz Firebase; proje açılınca doldurulur)
