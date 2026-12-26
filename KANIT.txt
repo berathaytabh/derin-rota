@@ -1,0 +1,12 @@
+DERİN ROTA, YAYIN KAYDI
+Hak sahibi: Berat Hayta (github.com/berathaytabh)
+
+İlk yayın: 26 Aralık 2026. Geçmiş: https://github.com/berathaytabh/derin-rota/commits/main
+Uygulama kimliği: com.kargak.dalis
+APK imza sertifikası (SHA-256):
+FB34D6EE91531A82B0DCD4869E6B1DB98836F5F371B48A4FA0D403B64EBF28EF
+
+Sürüm 1.0, 2026-12-26
+APK SHA-256:          82a6d65618bf93032ee39fb5aaad4d3250feb843d06483ea771561097ca9f165
+Kaynak arşivi SHA-256: ccde20b0e9d419d47fb664b0e58e20d5af42592e6434e3e4f520cbeb6fc45d33
+(DerinRota_kaynak_1.0.tar.gz, hak sahibinde saklıdır, yayımlanmaz)

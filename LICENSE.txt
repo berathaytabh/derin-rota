@@ -1,0 +1,14 @@
+Derin Rota
+© 2026 Berat Hayta. Tüm hakları saklıdır.
+
+Uygulamayı ücretsiz kullanabilir, resmî bağlantısını paylaşabilirsin:
+https://berathaytabh.github.io/derin-rota/
+
+Yazılı izin olmadan uygulamanın kodu, tasarımı, simgesi, metinleri ve dalış noktası
+derlemesi kopyalanamaz, değiştirilemez, başka adla yayımlanamaz ve satılamaz.
+
+Bu haklar aşağıdaki üçüncü taraf parçalarını kapsamaz, onlar kendi lisanslarına tabidir:
+- Leaflet: BSD 2-Clause, © Volodymyr Agafonkin, CloudMade
+- Harita ve yer adları: © OpenStreetMap katkıcıları, ODbL
+- Hava ve deniz verisi: Open-Meteo, CC BY 4.0
+- Kıyı çizgisi: GSHHG (Wessel ve Smith), LGPL. Derinlik: EMODnet Bathymetry
